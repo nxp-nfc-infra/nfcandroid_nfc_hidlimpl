@@ -1,5 +1,5 @@
 /*
- * Copyright 2012-2025 NXP
+ * Copyright 2012-2026 NXP
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -1063,6 +1063,9 @@ int phNxpNciHal_write(uint16_t data_len, const uint8_t *p_data) {
   if (bDisableLegacyMfcExtns && bEnableMfcExtns && p_data[0] == 0x00) {
     return NxpMfcReaderInstance.Write(data_len, p_data);
   }
+  if (phNxpNciHal_process_hid_write(data_len, p_data)) {
+    return data_len;
+  }
   return phNxpNciHal_write_internal(data_len, p_data);
 }
 /******************************************************************************
@@ -1420,6 +1423,25 @@ static void phNxpNciHal_read_complete(void *pContext,
   }
   if (pInfo->wStatus == NFCSTATUS_SUCCESS) {
     NXPLOG_NCIHAL_D("read successful status = 0x%x", pInfo->wStatus);
+    if (phNxpNciHal_process_hid_resp_ntf(pInfo->pBuff, pInfo->wLength)) {
+      SEM_POST(&(nxpncihal_ctrl.ext_cb_data));
+      /* Unblock next Write Command Window */
+      sem_getvalue(&(nxpncihal_ctrl.syncSpiNfc), &sem_val);
+      if (((pInfo->pBuff[0] & NCI_MT_MASK) == NCI_MT_RSP) && sem_val == 0) {
+        sem_post(&(nxpncihal_ctrl.syncSpiNfc));
+      }
+      /* Read again because read must be pending always except FWDNLD.*/
+      if (TRUE != nxpncihal_ctrl.fwdnld_mode_reqd) {
+        status = phTmlNfc_Read(
+            nxpncihal_ctrl.p_rsp_data, NCI_MAX_DATA_LEN,
+            (pphTmlNfc_TransactCompletionCb_t)&phNxpNciHal_read_complete, NULL);
+        if (status != NFCSTATUS_PENDING) {
+          NXPLOG_NCIHAL_E("read status error status = %x", status);
+          /* TODO: Not sure how to handle this ? */
+        }
+      }
+      return;
+    }
 
     /*Check the Omapi command response and store in dedicated buffer to solve
      * sync issue*/
@@ -2577,6 +2599,7 @@ close_and_return:
   phNxpNciHal_cleanup_monitor();
   write_unlocked_status = NFCSTATUS_SUCCESS;
   phNxpNciHal_release_info();
+  phNxpNciHal_ext_cleanup();
   /* reset config cache */
   resetNxpConfig();
   /* Return success always */

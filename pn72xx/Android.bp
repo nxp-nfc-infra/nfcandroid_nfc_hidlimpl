@@ -15,7 +15,7 @@
 
 //
 //  The original Work has been changed by NXP.
-//  Copyright (C) 2021-2025 NXP
+//  Copyright (C) 2021-2026 NXP
 
 package {
     // See: http://go/android-license-faq
@@ -62,6 +62,7 @@ cc_library_shared {
         "halimpl/hal/phNxpNciHal_IoctlOperations.cc",
         "halimpl/hal/phNxpNciHal_extOperations.cc",
         "halimpl/mifare/NxpMfcReader.cc",
+        "halimpl/hid/NxpHidReader.cc",
     ],
 
     local_include_dirs: [
@@ -75,6 +76,7 @@ cc_library_shared {
         "halimpl/utils",
         "halimpl/src/include",
         "halimpl/mifare",
+        "halimpl/hid",
         "extns/impl/nxpnfc/2.0",
     ],
 
@@ -136,6 +138,7 @@ cc_binary {
         "halimpl/tml",
         "halimpl/utils",
         "halimpl/mifare",
+        "halimpl/hid",
         "extns/impl/nxpnfc/aidl",
     ],
 }

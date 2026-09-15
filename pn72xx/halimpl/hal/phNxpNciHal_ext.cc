@@ -26,6 +26,7 @@
 #include "phNxpNciHal.h"
 #include "phNxpNciHal_IoctlOperations.h"
 #endif
+#include <NxpHidReader.h>
 #define NXP_EN_PN7150 0
 #define NXP_EN_PN7160 1
 #define NXP_EN_PN7161 1
@@ -117,6 +118,7 @@ void phNxpNciHal_ext_init(void) {
     icode_send_eof = 0x00;
   }
   setEEModeDone = 0x00;
+  NxpHidReaderInstance->reset();
   EnableP2P_PrioLogic = false;
 }
 
@@ -149,6 +151,8 @@ NFCSTATUS phNxpNciHal_ext_send_sram_config_to_flash() {
 *******************************************************************************/
 NFCSTATUS phNxpNciHal_process_ext_rsp(uint8_t *p_ntf, uint16_t *p_len) {
   NFCSTATUS status = NFCSTATUS_SUCCESS;
+  unsigned long isTdaPresent = 0;
+  int isTdaConfFound = 0;
 
 #if (NXP_SRD == TRUE)
   if (p_ntf[0] == 0x01 && p_ntf[1] == 0x00 && p_ntf[5] == 0x81 &&
@@ -169,7 +173,11 @@ NFCSTATUS phNxpNciHal_process_ext_rsp(uint8_t *p_ntf, uint16_t *p_len) {
     return status;
   }
 
-  if ((p_ntf[0] == 0x62) && (p_ntf[1] == 0x00) && (p_ntf[3] == 0x20)) {
+  isTdaConfFound = GetNxpNumValue(NAME_NXP_IS_TDA_CHIP_PRESENT, &isTdaPresent,
+                                  sizeof(isTdaPresent));
+
+  if (((p_ntf[0] == 0x62) && (p_ntf[1] == 0x00) && (p_ntf[3] == 0x20)) &&
+      isTdaPresent == 0x00) {
     NXPLOG_NCIHAL_D("Skip notifing NFCEE_DISCOVER_NTF of CT to upper layer");
     return NFCSTATUS_FAILED;
   }
@@ -1219,3 +1227,20 @@ void RemoveNfcDepIntfFromInitResp(uint8_t *coreInitResp,
     phNxpNciHal_print_packet("DEBUG", coreInitResp, *coreInitRespLen);
   }
 }
+
+bool phNxpNciHal_process_hid_resp_ntf(uint8_t *pData, uint16_t p_len) {
+  return NxpHidReaderInstance->extnsRead(pData, p_len);
+}
+
+void phNxpNciHal_send_resp_ntf(uint8_t *pData, uint16_t p_len) {
+  if (nxpncihal_ctrl.p_nfc_stack_data_cback != NULL) {
+    (*nxpncihal_ctrl.p_nfc_stack_data_cback)(p_len,
+                                             const_cast<uint8_t *>(pData));
+  }
+}
+
+bool phNxpNciHal_process_hid_write(uint16_t p_len, const uint8_t *pData) {
+  return NxpHidReaderInstance->extnsWrite(p_len, pData);
+}
+
+void phNxpNciHal_ext_cleanup() { NxpHidReader::finalize(); }
