@@ -135,7 +135,7 @@ bool NxpHidReader::handleGetHidSupported(uint16_t dataLen,
     return false;
   }
   std::vector<uint8_t> payload = {isHidPollSupported()};
-  sendResponse(HID_GET_CONFIG_SUB_GID_OID, RESPONSE_STATUS_OK, {});
+  sendResponse(HID_GET_CONFIG_SUB_GID_OID, RESPONSE_STATUS_OK, payload);
   return true;
 }
 
@@ -647,6 +647,17 @@ std::vector<uint8_t> NxpHidReader::addVendorHeader(uint8_t *pData,
 }
 
 bool NxpHidReader::isHidPollSupported() {
+  unsigned long retval = 0;
+  if (!GetNxpNumValue(NAME_NXP_ENABLE_HID_POLL, &retval,
+                      sizeof(unsigned long))) {
+    NXPLOG_NCIHAL_E(
+        "Reading of NXP_ENABLE_HID_POLL failed. Default retval = %lu", retval);
+  }
+  if (retval) {
+    bHidPollEnabled = true;
+  } else {
+    bHidPollEnabled = false;
+  }
   return bHidPollEnabled && (nfcFL.chipType >= pn7220);
 }
 
