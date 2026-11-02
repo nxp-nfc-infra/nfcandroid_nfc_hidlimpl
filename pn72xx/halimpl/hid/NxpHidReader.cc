@@ -74,6 +74,7 @@ void NxpHidReader::storeRfDiscoverMap(const uint8_t *pData, uint16_t dataLen) {
 bool NxpHidReader::extnsWrite(uint16_t dataLen, const uint8_t *pData) {
   /* if the command is RF discovery store
    * it in case of core generic handling required to enable discovery back */
+  checkScreenStateCmd(pData, dataLen);
   if (checkAndStoreRFDiscCmd(pData, dataLen)) {
     if (!isHidTechEnabled(pData, dataLen)) {
       sendDiscoverMapCmd(true);
@@ -238,6 +239,22 @@ void NxpHidReader::sendResponse(uint8_t subGidOid, uint8_t status,
   phNxpNciHal_send_resp_ntf(response.data(), response.size());
 }
 
+void NxpHidReader::checkScreenStateCmd(const uint8_t *pData, uint16_t dataLen) {
+  if (pData == NULL || dataLen < 4) {
+    return;
+  }
+
+  if (pData[0] == 0x20 && pData[1] == 0x09) {
+    if (isHidPollSupported()) {
+      if (pData[3] == 0x00) {
+        mScreenOnUnlock = true; /* Screen is on unlock*/
+      } else
+        mScreenOnUnlock = false;
+    }
+  }
+  return;
+}
+
 bool NxpHidReader::checkAndStoreRFDiscCmd(const uint8_t *pData,
                                           uint16_t dataLen) {
   if (pData == NULL || dataLen < 5) {
@@ -259,7 +276,7 @@ bool NxpHidReader::updateDiscoveryAndSend(const uint8_t *disc_cmd,
   if (!isHidPollSupported() || !mHIDDiscoveryEnable) {
     return false;
   }
-  if (!isHidTechEnabled(disc_cmd, dataLen)) {
+  if (!isHidTechEnabled(disc_cmd, dataLen) && mScreenOnUnlock) {
     return addHidTechAndSend(disc_cmd, dataLen);
   }
   return false;

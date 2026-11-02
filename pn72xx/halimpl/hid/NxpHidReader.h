@@ -96,6 +96,7 @@ private:
   bool mHIDDiscoveryEnable = false;
   bool bHidPollEnabled = false;
   bool mResetDiscoverMap = false;
+  bool mScreenOnUnlock = false;
   bool isHidPollSupported();
   void setHidRFState(HidTagState_t state);
   static std::unique_ptr<NxpHidReader> instance;
@@ -111,6 +112,7 @@ private:
   void updateW4Ntf(bool value);
   void updateW4TransceiveResp(bool value);
   bool checkAndStoreRFDiscCmd(const uint8_t *pData, uint16_t dataLen);
+  void checkScreenStateCmd(const uint8_t *pData, uint16_t dataLen);
   bool checkInternalResponseAwaits(uint8_t *pData, uint16_t pLength);
   bool sendRFDeactivateCmd(uint8_t rf_state);
   bool startDiscovery();
