@@ -207,6 +207,16 @@ NFCSTATUS phNxpNciHal_process_ext_rsp(uint8_t *p_ntf, uint16_t *p_len) {
     NXPLOG_NCIHAL_D("FelicaReaderMode:Activity 1.1");
   }
 
+  if ((p_ntf != NULL) && (*p_len > 21) && (p_ntf[0] == 0x61) &&
+      (p_ntf[1] == 0x05) && (p_ntf[4] == 0x01) && (p_ntf[5] == 0x84) &&
+      (p_ntf[6] == 0x75)) {
+    /*If HID is enabled,Change Protocol to ISO15693 from 0x84
+     * when FrameRF interface is selected*/
+    p_ntf[5] = NCI_PROTOCOL_T5T;         /*T5T (15693)*/
+    p_ntf[6] = NFC_V_PASSIVE_POLL_MODE;  /*15693_PassivePoll*/
+    p_ntf[20] = NFC_V_PASSIVE_POLL_MODE; /*Data mode 15693_PassivePoll*/
+    NXPLOG_NCIHAL_D("HID Tag detection ");
+  }
 #ifdef P2P_PRIO_LOGIC_HAL_IMP
   if (p_ntf[0] == 0x61 && p_ntf[1] == 0x05 && p_ntf[4] == 0x02 &&
       p_ntf[5] == 0x04 && nxpprofile_ctrl.profile_type == NFC_FORUM_PROFILE) {
@@ -885,8 +895,8 @@ NFCSTATUS phNxpNciHal_write_ext(uint16_t *cmd_len, uint8_t *p_cmd_data,
       icode_send_eof = 1;
     }
 
-    if (p_cmd_data[3] == 0x20 || p_cmd_data[3] == 0x24 ||
-        p_cmd_data[3] == 0x60) {
+    if ((p_cmd_data[3] == 0x20 && !(p_cmd_data[0] == 0x22)) ||
+        p_cmd_data[3] == 0x24 || p_cmd_data[3] == 0x60) {
       NXPLOG_NCIHAL_D("> NFC ISO_15693 Proprietary CMD ");
       p_cmd_data[3] += 0x02;
     }

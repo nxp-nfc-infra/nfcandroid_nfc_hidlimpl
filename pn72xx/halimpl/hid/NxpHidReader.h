@@ -117,7 +117,6 @@ private:
   std::vector<uint8_t> BuildRFVendorNotification(uint8_t *pData,
                                                  uint16_t pLength);
   bool handleDeafultDiscovery(uint16_t dataLen, const uint8_t *pData);
-  bool checkIsHidRFActNTF(uint8_t *pData, uint16_t pLength);
   bool checkIsHidRFDiscNTF(uint8_t *pData, uint16_t pLength);
   std::vector<uint8_t> BuildVendorResponse(uint8_t *pData, uint16_t pLength);
   std::vector<uint8_t> BuildCoreGenErrorNotification(uint8_t *pData,

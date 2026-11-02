@@ -432,22 +432,6 @@ void NxpHidReader::NotifyWait(HidTagResponseType_t responseType) {
   mRespNtfCv.notify_one();
 }
 
-bool NxpHidReader::checkIsHidRFActNTF(uint8_t *p_ntf, uint16_t pLength) {
-  if (p_ntf == NULL || pLength < 5) {
-    return false;
-  }
-  if (p_ntf[0] == 0x61 && p_ntf[1] == 0x05 && p_ntf[4] == 0x01 &&
-      p_ntf[5] == 0x84 && p_ntf[6] == 0x75) {
-    if (pLength > (8 + SERIAL_NO_SIZE)) {
-      uint8_t *pSno = p_ntf + RF_NTF_SERIAL_NO_INDEX;
-      std::memcpy(mSelectedSerialNo.data(), pSno, SERIAL_NO_SIZE);
-    }
-    setHidRFState(HID_RF_POLL_ACT);
-    return true;
-  }
-  return false;
-}
-
 bool NxpHidReader::checkIsHidRFDiscNTF(uint8_t *p_ntf, uint16_t pLength) {
   if (p_ntf == NULL || pLength < 5) {
     return false;
@@ -472,9 +456,7 @@ bool NxpHidReader::checkResponseNtfHidTag(uint8_t *pData, uint16_t pLength) {
   uint8_t mt = pData[0] & 0xE0;
   /* Handle NCI response and Notification pkt */
   if (mt == 0x40 || mt == 0x60) {
-    if (checkIsHidRFActNTF(pData, pLength)) {
-      return true;
-    } else if (checkIsHidRFDiscNTF(pData, pLength)) {
+    if (checkIsHidRFDiscNTF(pData, pLength)) {
       return true;
     } else if (checkAndRecover(pData, pLength)) {
       return true;
