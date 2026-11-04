@@ -36,7 +36,7 @@
 #define NXP_EN_PN7223 0
 #define NFC_NXP_MW_ANDROID_VER (15U)  /* Android version used by NFC MW */
 #define NFC_NXP_MW_VERSION_MAJ (0x03) /* MW Major Version */
-#define NFC_NXP_MW_VERSION_MIN (0x03) /* MW Minor Version */
+#define NFC_NXP_MW_VERSION_MIN (0x04) /* MW Minor Version */
 #define NFC_NXP_MW_RC_VERSION (0x00)  /* MW RC Version */
 
 /* Timeout value to wait for response from PN548AD */
@@ -101,7 +101,7 @@ void printNfcMwVersion() {
   validation |= (NXP_EN_PN7222 << 5);
   validation |= (NXP_EN_PN7223 << 6);
 
-  ALOGE("MW-HAL Version: NFC_AR_INFRA_%04X_%02d.%02x.%02x",
+  ALOGE("MW-HAL Version: NFC_AR_01_%04X_%02d.%02x.%02x",
         validation, NFC_NXP_MW_ANDROID_VER,
         NFC_NXP_MW_VERSION_MAJ, NFC_NXP_MW_VERSION_MIN);
 }
