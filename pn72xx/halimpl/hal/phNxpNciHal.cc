@@ -17,6 +17,7 @@
 #include <android-base/file.h>
 #include <dlfcn.h>
 #include <log/log.h>
+#include <mutex>
 #include <phDal4Nfc_messageQueueLib.h>
 #include <phDnldNfc.h>
 #include <phNxpConfig.h>
@@ -1201,6 +1202,15 @@ void phNxpNciHal_txNfccClockSetCmd(void) {
 int phNxpNciHal_write_internal(uint16_t data_len, const uint8_t *p_data) {
   NFCSTATUS status = NFCSTATUS_FAILED;
   static phLibNfc_Message_t msg;
+  /* Serialize concurrent writers (e.g. the TDA write and the NFA screen state
+   * power sub state write). nxpncihal_ctrl.p_cmd_data and cmd_len are shared
+   * and were previously filled before CONCURRENCY_LOCK was taken, so two
+   * threads could interleave their memcpy and send a corrupted command such as
+   * "22 00 00 00" (3 byte NFCEE_DISCOVER over a 4 byte 20 09 01 00).
+   * A dedicated recursive mutex is used so that existing holders of
+   * concurrency_mutex cannot deadlock on it. */
+  static std::recursive_mutex sWriteInternalMutex;
+  std::lock_guard<std::recursive_mutex> writeGuard(sWriteInternalMutex);
   if (nxpncihal_ctrl.halStatus != HAL_STATUS_OPEN) {
     return NFCSTATUS_FAILED;
   }
