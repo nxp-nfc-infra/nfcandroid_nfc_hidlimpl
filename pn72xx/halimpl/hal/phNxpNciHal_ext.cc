@@ -207,7 +207,7 @@ NFCSTATUS phNxpNciHal_process_ext_rsp(uint8_t *p_ntf, uint16_t *p_len) {
     NXPLOG_NCIHAL_D("FelicaReaderMode:Activity 1.1");
   }
 
-  if ((p_ntf != NULL) && (*p_len > 21) && (p_ntf[0] == 0x61) &&
+  if ((*p_len > 21) && (p_ntf[0] == 0x61) &&
       (p_ntf[1] == 0x05) && (p_ntf[4] == 0x01) && (p_ntf[5] == 0x84) &&
       (p_ntf[6] == 0x75)) {
     /*If HID is enabled,Change Protocol to ISO15693 from 0x84

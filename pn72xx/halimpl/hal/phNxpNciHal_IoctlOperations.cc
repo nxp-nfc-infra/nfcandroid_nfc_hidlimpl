@@ -1,5 +1,5 @@
 /*
- * Copyright 2019-2021,2023-2024 NXP
+ * Copyright 2019-2021,2023-2024, 2026 NXP
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,6 +15,7 @@
  */
 
 #include "phNxpNciHal_IoctlOperations.h"
+#include <utility>
 #include "NfccTransport.h"
 #include "NfccTransportFactory.h"
 #include "phDnldNfc_Internal.h"
@@ -117,7 +118,7 @@ int property_set_intf(const char *propName, const char *valueStr) {
   string paramPropName = propName;
   string propValue = valueStr;
   NXPLOG_NCIHAL_D("property_set_intf, key[%s], value[%s]", propName, valueStr);
-  if (phNxpNciHal_setSystemProperty(paramPropName, propValue))
+  if (phNxpNciHal_setSystemProperty(paramPropName, std::move(propValue)))
     return NFCSTATUS_SUCCESS;
   else
     return NFCSTATUS_FAILED;
@@ -225,7 +226,7 @@ std::set<string> gNciConfigs = {"NXP_SE_COLD_TEMP_ERROR_DELAY",
  ** Returns          If Key is found, returns the respective property values
  **                  else returns the null/empty string
  *******************************************************************************/
-string phNxpNciHal_getSystemProperty(string key) {
+string phNxpNciHal_getSystemProperty(const string &key) {
   string propValue;
   std::map<std::string, std::string>::iterator prop;
 
@@ -252,7 +253,7 @@ string phNxpNciHal_getSystemProperty(string key) {
  **
  ** Returns          true if success, false if fail
  *******************************************************************************/
-bool phNxpNciHal_setSystemProperty(string key, string value) {
+bool phNxpNciHal_setSystemProperty(const string &key, string value) {
   bool stat = true;
   if (strcmp(key.c_str(), "nfc.debug_enabled") != 0)
     NXPLOG_NCIHAL_D("%s : Enter Key = %s, value = %s", __func__, key.c_str(),
@@ -293,7 +294,7 @@ bool phNxpNciHal_setSystemProperty(string key, string value) {
     NXPLOG_NCIHAL_E("%s : nci_timeout, sem post", __func__);
     sem_post(&(nxpncihal_ctrl.syncSpiNfc));
   }
-  gsystemProperty[key] = value;
+  gsystemProperty[key] = std::move(value);
   return stat;
 }
 

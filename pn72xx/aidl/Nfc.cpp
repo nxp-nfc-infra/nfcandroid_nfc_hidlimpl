@@ -1,6 +1,6 @@
 /******************************************************************************
  *
- *  Copyright 2022-2024 NXP
+ *  Copyright 2022-2024, 2026 NXP
  *
  *  Licensed under the Apache License, Version 2.0 (the "License");
  *  you may not use this file except in compliance with the License.
@@ -17,6 +17,8 @@
  ******************************************************************************/
 
 #include "Nfc.h"
+
+#include <utility>
 
 #include <android-base/logging.h>
 
@@ -117,7 +119,7 @@ void OnDeath(void* cookie) {
   NfcConfig config;
   NfcExtns nfcExtns;
   nfcExtns.getConfig(config);
-  *_aidl_return = config;
+  *_aidl_return = std::move(config);
   return ndk::ScopedAStatus::ok();
 }
 

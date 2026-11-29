@@ -1,5 +1,5 @@
 /*
- * Copyright 2019-2021,2023-2024 NXP
+ * Copyright 2019-2021,2023-2024, 2026 NXP
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -30,7 +30,7 @@
 **
 ** Returns          It returns the property value of the key
 *******************************************************************************/
-string phNxpNciHal_getSystemProperty(string key);
+string phNxpNciHal_getSystemProperty(const string &key);
 
 /*******************************************************************************
  **
@@ -43,7 +43,7 @@ string phNxpNciHal_getSystemProperty(string key);
  **
  ** Returns          true if success, false if fail
  *******************************************************************************/
-bool phNxpNciHal_setSystemProperty(string key, string value);
+bool phNxpNciHal_setSystemProperty(const string &key, string value);
 
 /*******************************************************************************
 **
